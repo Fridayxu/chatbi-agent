@@ -1,0 +1,15 @@
+{
+  "phase": "02_Forecast_Audit",
+  "global_baseline_wmape": 6.11,
+  "global_baseline_mape": 28.78,
+  "global_baseline_bias": 3.69,
+  "test_wmape_10sku": {
+    "Baseline": 6.03,
+    "Naive_7d": 65.59,
+    "RandomForest": 50.98
+  },
+  "best_model": "Baseline",
+  "best_wmape": 6.03,
+  "improvement_vs_baseline_pp": 0.08,
+  "n_skus_tested": 10
+}

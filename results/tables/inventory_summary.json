@@ -1,0 +1,238 @@
+{
+  "phase": "04_Safety_Stock",
+  "assumptions": {
+    "lead_time_days": 7,
+    "review_period_days": 1,
+    "ordering_cost": 50.0,
+    "holding_cost_pct": 0.2
+  },
+  "summary": {
+    "avg_safety_stock": 497.0,
+    "avg_rop": 1452.0,
+    "avg_eoq": 672.0,
+    "avg_actual_sl": 1.0,
+    "sl_compliant": "20/20"
+  },
+  "products": [
+    {
+      "product_id": "P0020",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 514.0,
+      "rop": 1487.0,
+      "eoq": 676.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 0.8
+    },
+    {
+      "product_id": "P0011",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 505.0,
+      "rop": 1461.0,
+      "eoq": 665.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 1.1
+    },
+    {
+      "product_id": "P0016",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 510.0,
+      "rop": 1484.0,
+      "eoq": 680.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 0.7
+    },
+    {
+      "product_id": "P0014",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 514.0,
+      "rop": 1486.0,
+      "eoq": 674.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.4
+    },
+    {
+      "product_id": "P0005",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 499.0,
+      "rop": 1463.0,
+      "eoq": 676.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.7
+    },
+    {
+      "product_id": "P0013",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 505.0,
+      "rop": 1463.0,
+      "eoq": 674.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.8
+    },
+    {
+      "product_id": "P0015",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 513.0,
+      "rop": 1484.0,
+      "eoq": 680.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.9
+    },
+    {
+      "product_id": "P0009",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 516.0,
+      "rop": 1477.0,
+      "eoq": 674.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.3
+    },
+    {
+      "product_id": "P0007",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 516.0,
+      "rop": 1472.0,
+      "eoq": 674.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 0.4
+    },
+    {
+      "product_id": "P0001",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 510.0,
+      "rop": 1464.0,
+      "eoq": 675.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.2
+    },
+    {
+      "product_id": "P0004",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 510.0,
+      "rop": 1459.0,
+      "eoq": 667.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 1.2
+    },
+    {
+      "product_id": "P0018",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 506.0,
+      "rop": 1450.0,
+      "eoq": 670.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.1
+    },
+    {
+      "product_id": "P0010",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 512.0,
+      "rop": 1463.0,
+      "eoq": 669.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.3
+    },
+    {
+      "product_id": "P0006",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 508.0,
+      "rop": 1460.0,
+      "eoq": 673.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 3.6
+    },
+    {
+      "product_id": "P0019",
+      "abc": "A",
+      "xyz": "Y",
+      "safety_stock": 511.0,
+      "rop": 1464.0,
+      "eoq": 672.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.7
+    },
+    {
+      "product_id": "P0017",
+      "abc": "B",
+      "xyz": "Y",
+      "safety_stock": 503.0,
+      "rop": 1462.0,
+      "eoq": 676.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 2.3
+    },
+    {
+      "product_id": "P0003",
+      "abc": "B",
+      "xyz": "Y",
+      "safety_stock": 506.0,
+      "rop": 1450.0,
+      "eoq": 670.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 0.7
+    },
+    {
+      "product_id": "P0008",
+      "abc": "B",
+      "xyz": "Y",
+      "safety_stock": 507.0,
+      "rop": 1443.0,
+      "eoq": 664.0,
+      "service_level_target": 0.95,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 3.1
+    },
+    {
+      "product_id": "P0002",
+      "abc": "C",
+      "xyz": "Y",
+      "safety_stock": 385.0,
+      "rop": 1319.0,
+      "eoq": 664.0,
+      "service_level_target": 0.9,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 1.9
+    },
+    {
+      "product_id": "P0012",
+      "abc": "C",
+      "xyz": "Y",
+      "safety_stock": 390.0,
+      "rop": 1332.0,
+      "eoq": 668.0,
+      "service_level_target": 0.9,
+      "service_level_actual": 1.0,
+      "weeks_of_supply_actual": 3.7
+    }
+  ]
+}

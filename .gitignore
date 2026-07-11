@@ -1,0 +1,44 @@
+# ===== Data (large files) =====
+data/raw/
+data/processed/
+data/external/
+
+# ===== Output (generated deliverables) =====
+output/
+
+# ===== External Skills =====
+.agents/
+
+# ===== Claude Internal =====
+.claude/
+
+# ===== Python =====
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Temp =====
+temp_*
+*.tmp
+*.bak
+
+# ===== IDE =====
+.vscode/
+.idea/
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+
+# ===== Misc =====
+*.zip
+*.pbix
