@@ -166,10 +166,9 @@ def build_agent_options(
     merged_allowed_tools = list(
         dict.fromkeys((allowed_tools or []) + skill_read_allow_rules)
     )
-    # Resolve model name: EdgeOne gateway uses @makers/ prefix, SDK needs bare name
-    raw_model = resolve_model_name()
-    model_name = raw_model.replace("@makers/", "")
-    logger.log(f"[model] raw={raw_model}, resolved={model_name}")
+    # EdgeOne Makers platform requires @makers/ prefix on AI Gateway
+    model_name = resolve_model_name()
+    logger.log(f"[model] resolved={model_name}")
 
     opts = ClaudeAgentOptions(
         model=model_name,
