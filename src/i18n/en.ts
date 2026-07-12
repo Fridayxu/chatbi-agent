@@ -1,23 +1,23 @@
 const en = {
   // Header
-  "app.title": "Claude Agent Starter",
-  "app.subtitle": "Running on EdgeOne Makers with sandbox tools, session memory & observability",
+  "app.title": "ChatBI Agent",
+  "app.subtitle": "Supply Chain Analytics · Demand Forecasting · Inventory Optimization",
 
   // Empty state
-  "empty.title": "Claude Agent Starter",
-  "empty.hint": "I'm a Claude assistant running on EdgeOne. I can call sandbox tools, persist session memory, and help you with debugging, file management, code execution, and web browsing.",
-  "empty.features": "Sandbox Tools · Store Memory · Observability",
+  "empty.title": "ChatBI Agent",
+  "empty.hint": "I'm a supply chain data analyst. Upload CSV/Excel for EDA, demand forecasting, ABC classification, inventory optimization, and pricing analysis. Supports file uploads, sandbox code execution, and session memory.",
+  "empty.features": "📊 EDA · 🔮 Forecasting · 📦 Inventory · 💰 Pricing · 📎 File Upload",
 
   // Chat input
-  "chat.placeholder": "Type a message...  ⏎ Send · Shift+⏎ Newline",
-  "chat.hint": "Powered by Claude Agent SDK + EdgeOne Makers · Demo only",
+  "chat.placeholder": "Type your analysis request...  ⏎ Send · Shift+⏎ Newline",
+  "chat.hint": "ChatBI Agent · Harness 6-Layer Framework · EdgeOne Makers",
 
   // Preset questions
-  "preset.1": "Use terminal commands to check the current system time and OS version.",
-  "preset.2": "Create /tmp/fib.py, write Python code to calculate the first 10 Fibonacci numbers, execute it, and print the result.",
-  "preset.4": "Visit https://edgeone.ai and summarize the page content.",
-  "preset.screenshotEdgeOne": "Take a screenshot of edgeone.ai.",
-  "preset.skill.sandboxAlgorithms": "Calculate the first 20 Fibonacci numbers and provide the execution result.",
+  "preset.1": "Analyze uploaded sales data with a complete EDA analysis.",
+  "preset.2": "Perform ABC/XYZ classification based on historical sales data.",
+  "preset.4": "Calculate optimal safety stock and reorder points at 95% service level.",
+  "preset.screenshotEdgeOne": "Analyze promotional impact on sales and calculate lift.",
+  "preset.skill.sandboxAlgorithms": "Compare pricing with competitors and calculate price elasticity.",
 
   // Tool indicators
   "tool.commands": "Commands",

@@ -42,3 +42,9 @@ temp_*
 # ===== Misc =====
 *.zip
 *.pbix
+
+# Tencent Cloud EdgeOne
+.env
+.edgeone/*
+.tef_dist/*
+  node_modules/

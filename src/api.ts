@@ -94,6 +94,7 @@ export function sendMessageStream(
   conversationId?: string,
   messageIds?: { userMsgId: string; botMsgId: string },
   userId?: string,
+  files?: { name: string; content: string; mimeType: string }[],
 ): AbortController {
   const ctrl = new AbortController();
 
@@ -114,6 +115,7 @@ export function sendMessageStream(
           userMsgId: messageIds?.userMsgId,
           botMsgId: messageIds?.botMsgId,
           userId,
+          files: files || [],
         }),
         signal: ctrl.signal,
       });

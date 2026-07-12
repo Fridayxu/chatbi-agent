@@ -1,23 +1,23 @@
 const zh = {
   // Header
-  "app.title": "Claude Agent Starter",
-  "app.subtitle": "运行在 EdgeOne Makers 环境中，支持沙箱工具、会话记忆与可观测",
+  "app.title": "ChatBI Agent",
+  "app.subtitle": "智能供应链数据分析 · 需求预测 · 库存优化 · 定价分析",
 
   // Empty state
-  "empty.title": "Claude Agent Starter",
-  "empty.hint": "我是运行在 EdgeOne 环境中的 Claude 助手，可以调用沙箱工具、保存会话记忆，并帮助你完成各项任务。",
-  "empty.features": "沙箱工具 · Store 会话记忆 · 自动可观测",
+  "empty.title": "ChatBI Agent",
+  "empty.hint": "我是供应链数据分析助手。可以上传 CSV/Excel 数据进行需求预测、ABC分类、库存优化、促销分析等。支持文件上传、沙箱代码执行、会话记忆。",
+  "empty.features": "📊 数据探索 · 🔮 需求预测 · 📦 库存优化 · 💰 定价分析 · 📎 文件上传",
 
   // Chat input
-  "chat.placeholder": "发消息…  ⏎ 发送 · Shift+⏎ 换行",
-  "chat.hint": "由 Claude Agent SDK + EdgeOne Makers 驱动 · 仅供演示",
+  "chat.placeholder": "输入分析需求…  ⏎ 发送 · Shift+⏎ 换行 · 📎 上传文件",
+  "chat.hint": "ChatBI Agent · Harness Engineering 6-Layer Framework · EdgeOne Makers",
 
   // Preset questions
-  "preset.1": "使用终端命令检查当前系统时间和操作系统版本。",
-  "preset.2": "创建 /tmp/fib.py，写入计算斐波那契数列前 10 项的 Python 代码并执行，将结果打印出来。",
-  "preset.4": "访问 https://edgeone.ai 并总结页面内容。",
-  "preset.screenshotEdgeOne": "截取 edgeone.ai 的网页图片。",
-  "preset.skill.sandboxAlgorithms": "计算斐波那契数列前 20 个，并给出执行结果。",
+  "preset.1": "帮我分析上传的销售数据，做一个完整的EDA探索性分析。",
+  "preset.2": "基于历史销售数据，进行ABC/XYZ分类，告诉我哪些产品是重点。",
+  "preset.4": "计算最优安全库存和再订货点，设定95%服务水平。",
+  "preset.screenshotEdgeOne": "分析促销活动对销量的影响，计算促销提升度。",
+  "preset.skill.sandboxAlgorithms": "对比我的价格与竞争对手价格，计算价格弹性。",
 
   // Tool indicators
   "tool.commands": "终端命令",

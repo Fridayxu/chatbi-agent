@@ -4,7 +4,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL") or os.environ.get("AI_GATEWAY_MODEL") or "@makers/deepseek-v4-flash"
+CLAUDE_MODEL_RAW = os.environ.get("CLAUDE_MODEL") or os.environ.get("AI_GATEWAY_MODEL") or "@makers/deepseek-v4-flash"
+# Strip @makers/ prefix for Anthropic Messages API compatibility
+CLAUDE_MODEL = CLAUDE_MODEL_RAW.replace("@makers/", "")
 
 
 def collect_gateway_env() -> dict[str, str]:

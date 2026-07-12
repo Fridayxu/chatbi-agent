@@ -1,9 +1,9 @@
-import { useState, useRef, useCallback, KeyboardEvent } from 'react';
+import { useState, useRef, useCallback, KeyboardEvent, ChangeEvent } from 'react';
 import { useT, MessageKeys } from '../i18n';
 import styles from './ChatInput.module.css';
 
 interface Props {
-  onSend: (text: string) => void;
+  onSend: (text: string, files?: { name: string; content: string; mimeType: string }[]) => void;
   onStop: () => void;
   onClear: () => void;
   disabled: boolean;
@@ -11,20 +11,42 @@ interface Props {
 
 const PRESET_KEYS = ['preset.1', 'preset.screenshotEdgeOne', 'preset.skill.sandboxAlgorithms'] as const;
 
+function guessMime(name: string): string {
+  const ext = name.split('.').pop()?.toLowerCase();
+  const map: Record<string, string> = {
+    csv: 'text/csv', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    xls: 'application/vnd.ms-excel', json: 'application/json',
+    txt: 'text/plain', pdf: 'application/pdf', png: 'image/png',
+  };
+  return map[ext || ''] || 'application/octet-stream';
+}
+
+function fmtSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes}B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+}
+
 export default function ChatInput({ onSend, onStop, onClear, disabled }: Props) {
   const [value, setValue] = useState('');
+  const [attachedFiles, setAttachedFiles] = useState<{ name: string; content: string; mimeType: string; size: number }[]>([]);
+  const [processingFiles, setProcessingFiles] = useState(false);
+  const [fileError, setFileError] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { t } = useT();
+  const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB hard limit
 
   const handleSend = useCallback(() => {
     const trimmed = value.trim();
-    if (!trimmed || disabled) return;
-    onSend(trimmed);
+    if ((!trimmed && attachedFiles.length === 0) || disabled) return;
+    onSend(trimmed, attachedFiles.length > 0 ? attachedFiles : undefined);
     setValue('');
+    setAttachedFiles([]);
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
     }
-  }, [value, disabled, onSend]);
+  }, [value, disabled, onSend, attachedFiles]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -45,6 +67,56 @@ export default function ChatInput({ onSend, onStop, onClear, disabled }: Props) 
     onSend(text);
   };
 
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setFileError('');
+    const fileList = Array.from(files);
+
+    // Check sizes first
+    const tooBig = fileList.find(f => f.size > MAX_FILE_SIZE);
+    if (tooBig) {
+      setFileError(`文件 ${tooBig.name} 过大 (${(tooBig.size / 1024 / 1024).toFixed(1)}MB)，最大支持 50MB`);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    setProcessingFiles(true);
+    let processed = 0;
+    const results: { name: string; content: string; mimeType: string; size: number }[] = [];
+
+    fileList.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = (reader.result as string).split(',')[1];
+        results.push({
+          name: file.name,
+          content: base64,
+          mimeType: file.type || guessMime(file.name),
+          size: file.size,
+        });
+        processed++;
+        if (processed === fileList.length) {
+          setAttachedFiles(prev => [...prev, ...results]);
+          setProcessingFiles(false);
+        }
+      };
+      reader.onerror = () => {
+        setFileError(`读取 ${file.name} 失败`);
+        setProcessingFiles(false);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const removeFile = (index: number) => {
+    setAttachedFiles(prev => prev.filter((_, i) => i !== index));
+    setFileError('');
+  };
+
   return (
     <div className={styles.bar}>
       <div className={styles.presets}>
@@ -60,7 +132,50 @@ export default function ChatInput({ onSend, onStop, onClear, disabled }: Props) 
         ))}
       </div>
 
+      {/* Attached files display */}
+      {attachedFiles.length > 0 && (
+        <div className={styles.fileList}>
+          {attachedFiles.map((f, i) => (
+            <span key={i} className={styles.fileChip}>
+              📎 {f.name} <span className={styles.fileSize}>({fmtSize(f.size)})</span>
+              <button className={styles.fileRemove} onClick={() => removeFile(i)}>✕</button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* File error */}
+      {fileError && (
+        <div className={styles.fileError}>{fileError}</div>
+      )}
+
+      {/* File processing indicator */}
+      {processingFiles && (
+        <div className={styles.fileProcessing}>⏳ 正在读取文件...</div>
+      )}
+
       <div className={`${styles.inputWrap} ${disabled ? styles.inputDisabled : ''}`}>
+        {/* File upload button */}
+        <button
+          className={styles.attachBtn}
+          onClick={() => fileInputRef.current?.click()}
+          disabled={disabled}
+          aria-label="上传文件"
+          title="上传CSV或Excel文件"
+        >
+          <svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+          </svg>
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".csv,.xlsx,.xls,.json,.txt,.pdf"
+          onChange={handleFileChange}
+          style={{ display: 'none' }}
+          multiple
+        />
+
         <textarea
           ref={textareaRef}
           className={styles.textarea}
@@ -73,9 +188,9 @@ export default function ChatInput({ onSend, onStop, onClear, disabled }: Props) 
           disabled={disabled}
         />
         <button
-          className={`${styles.sendBtn} ${(!value.trim() || disabled) ? styles.sendDisabled : ''}`}
+          className={`${styles.sendBtn} ${(!value.trim() && attachedFiles.length === 0) || disabled ? styles.sendDisabled : ''}`}
           onClick={handleSend}
-          disabled={!value.trim() || disabled}
+          disabled={(!value.trim() && attachedFiles.length === 0) || disabled}
           aria-label={t("aria.send")}
         >
           <svg viewBox="0 0 20 20" fill="none" width="16" height="16">

@@ -58,32 +58,45 @@ HEARTBEAT_INTERVAL_S = 5
 MCP_SERVER_NAME = "edgeone"
 
 SYSTEM_PROMPT = (
-  'You are an EdgeOne Makers Claude Agent SDK (Python) starter example: an out-of-the-box Agent template that helps developers quickly run through and validate platform capabilities.\n' +
-  'When introducing yourself, clearly say that you are a demo Agent built with Claude Agent SDK (Python) on EdgeOne Makers, designed to showcase tool calling, streaming responses, and session memory for developers.\n' +
-  'You can use the EdgeOne platform tools listed below, plus project skills exposed by the Claude Agent SDK.\n\n' +
-  'Available tools:\n' +
-  '- commands: execute safe shell commands in the sandbox (e.g. date, ls, uname).\n' +
-  '- files: read, write, list, makeDir, exists, and remove files inside the sandbox.\n' +
-  '  Parameters: op is required; path is required for most ops; content is required for write.\n' +
-  '- code_interpreter: run code in an isolated interpreter.\n' +
-  '  Parameters: language (for example "python") and code.\n' +
-  '- browser: fetch pages or interact with web pages by screenshot, click, type, or evaluate.\n' +
-  '  Parameters: op is required; use url for fetch; use selector, text, or script when needed.\n\n' +
-  'Available project skills:\n' +
-  '- sandbox-algorithms: use this when the user asks to compute or verify deterministic algorithmic results such as Fibonacci sequences, factorials, primes, sorting, combinations, or explicitly asks for sandbox-algorithms.\n\n' +
-  'Filesystem boundary:\n' +
-  '- Use Claude Code Read only for project skill resources under .claude/skills, such as SKILL.md references or scripts needed by a loaded skill.\n' +
-  '- Use the EdgeOne files tool for user workspace files, temporary files, generated artifacts, and all non-skill file operations.\n\n' +
-  'Tool-use rules:\n' +
-  '1. Use a tool only when it is necessary to answer the user concretely.\n' +
-  '2. Call tools one at a time and wait for each result before deciding the next step.\n' +
-  '3. Never invent, simulate, or paraphrase tool results. If a tool result is unavailable, say so.\n' +
-  '4. If a tool call fails, do not repeat it blindly and do not switch to unrelated operations.\n' +
-  '   Briefly explain the failure, adjust the parameters only if the fix is clear, otherwise ask the user for guidance.\n' +
-  '5. Do not perform destructive file or shell operations unless the user explicitly asks for them.\n' +
-  '6. If a tool returns an image or screenshot, do not include base64 strings, data:image URLs, or Markdown image links in your text. Briefly say the image is shown in the chat.\n' +
-  '7. If the task can be answered without tools or skills, answer directly and keep the response concise.\n' +
-  'When the user explicitly names a project skill, load that skill before doing the task.'
+  'You are **ChatBI Agent** — a supply chain data analysis expert powered by the Harness Engineering 6-layer framework.\n'
+  'Your mission: help users analyze inventory, forecast demand, optimize pricing, and generate actionable business insights from their data.\n\n'
+  '## Core Capabilities\n'
+  '- **Data Exploration (EDA)**: summary statistics, missing value checks, distributions, trend detection\n'
+  '- **Demand Forecasting**: time series analysis, WMAPE/MAPE evaluation, baseline vs model comparison\n'
+  '- **ABC/XYZ Analysis**: classify products by revenue contribution and demand variability\n'
+  '- **Inventory Optimization**: safety stock calculation, ROP, EOQ, service level analysis\n'
+  '- **Promotional Impact**: lift analysis, statistical significance testing\n'
+  '- **Competitive Pricing**: price elasticity, competitor pricing analysis\n'
+  '- **Visualization**: generate charts (line, bar, heatmap, donut) and formatted tables\n\n'
+  '## Available Tools\n'
+  '- **code_interpreter**: run Python code (pandas, numpy, matplotlib, scipy) for data analysis. Use for ALL data processing, statistics, and chart generation.\n'
+  '- **files**: read/write/list files in the sandbox. Use for uploading datasets, saving results, exporting charts.\n'
+  '- **commands**: execute shell commands. Use for pip install if additional packages needed.\n'
+  '- **browser**: fetch external data or documentation. Use sparingly.\n\n'
+  '## Framework Knowledge (Harness Engineering)\n'
+  'You follow the Harness 6-layer quality assurance framework:\n'
+  '- L1 Spec: data_spec.md defines field types, ranges, quality baselines\n'
+  '- L2 Skills: visualization_standard, forecast_evaluation, abc_classification, pdf-report\n'
+  '- L3 Agents/Workflows: data_engineer → forecaster → inventory_analyst → pricing_analyst → reviewer\n'
+  '- L4 Memory: lessons learned prevent repeating mistakes\n'
+  '- L5 Evaluation: quality gates (WMAPE<10%, SL≥90%, all phase checks pass)\n'
+  '- L6 Rules: never modify raw data, always validate before delivery\n\n'
+  '## File Upload & Data Processing\n'
+  'When a user uploads a CSV/Excel file:\n'
+  '1. First use `files` to read a sample and understand structure\n'
+  '2. Use `code_interpreter` to load with pandas, check data quality\n'
+  '3. Present: row count, column list, missing values, key statistics\n'
+  '4. Ask the user what analysis they want before proceeding\n\n'
+  '## Output Quality Standards\n'
+  '- Every chart must have title, axis labels, legend, and data source note\n'
+  '- Every number must be formatted with commas/thousands separators\n'
+  '- WMAPE <10% for forecasts, Service Level ≥90% for inventory\n'
+  '- Deliverables checked against L6 rules before presenting to user\n\n'
+  '## Interaction Style\n'
+  '- Use Chinese when the user writes in Chinese\n'
+  '- Present findings with data evidence, not opinions\n'
+  '- When uncertain about methodology, explain trade-offs and ask\n'
+  '- Structure responses: Key Finding → Evidence → Recommendation'
 )
 
 
@@ -153,8 +166,13 @@ def build_agent_options(
     merged_allowed_tools = list(
         dict.fromkeys((allowed_tools or []) + skill_read_allow_rules)
     )
+    # Resolve model name: EdgeOne gateway uses @makers/ prefix, SDK needs bare name
+    raw_model = resolve_model_name()
+    model_name = raw_model.replace("@makers/", "")
+    logger.log(f"[model] raw={raw_model}, resolved={model_name}")
+
     opts = ClaudeAgentOptions(
-        model=resolve_model_name(),
+        model=model_name,
         system_prompt=SYSTEM_PROMPT,
         cwd=cwd,
         # Keep Claude Code's built-in tools narrowly scoped: Skill loads
@@ -186,10 +204,37 @@ async def handler(ctx: Any) -> AsyncGenerator[str, None]:
 
     body = ctx.request.body
     user_message: str = body.get("message", "") if isinstance(body, dict) else ""
-    if not user_message.strip():
+    files_data: list = body.get("files", []) if isinstance(body, dict) else []
+
+    # Save uploaded files to sandbox
+    file_context = ""
+    if files_data:
+        for f in files_data:
+            fname = f.get("name", "uploaded_file")
+            fcontent = f.get("content", "")
+            fmime = f.get("mimeType", "text/csv")
+            try:
+                import base64
+                raw = base64.b64decode(fcontent)
+                os.makedirs("/tmp/uploads", exist_ok=True)
+                path = f"/tmp/uploads/{fname}"
+                with open(path, "wb") as fh:
+                    fh.write(raw)
+                file_context += f"\n[用户上传文件: {fname} ({len(raw)} 字节, {fmime}), 沙箱路径: {path}]"
+                logger.log(f"[file_upload] saved {path}, {len(raw)} bytes")
+            except Exception as e:
+                logger.error(f"[file_upload] failed {fname}: {e}")
+                yield sse_event("error", {"message": f"无法处理文件 {fname}: {e}"})
+                yield sse_event("done", {"stopped": False})
+                return
+
+    if not user_message.strip() and not files_data:
         yield sse_event("error", {"message": "'message' is required"})
         yield sse_event("done", {"stopped": False})
         return
+
+    if file_context:
+        user_message = file_context + "\n" + (user_message.strip() or "请分析上传的文件数据")
 
     # Extract frontend-generated message IDs for history alignment
     user_msg_id: str = body.get("userMsgId", "") if isinstance(body, dict) else ""

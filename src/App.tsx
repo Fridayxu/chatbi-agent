@@ -400,14 +400,21 @@ function AppInner() {
     abortCtrlRef.current = null;
   }, []);
 
-  const handleSend = useCallback(async (text: string) => {
+  const handleSend = useCallback(async (text: string, files?: { name: string; content: string; mimeType: string }[]) => {
     initDoneRef.current = true;
     setRightPanelMode('debug');
+
+    // Build user message with file attachment info
+    let displayContent = text;
+    if (files && files.length > 0) {
+      const fileNames = files.map(f => `📎 ${f.name}`).join(', ');
+      displayContent = text ? `${fileNames}\n${text}` : fileNames;
+    }
 
     const userMsg: Message = {
       id: crypto.randomUUID(),
       role: 'user',
-      content: text,
+      content: displayContent,
       timestamp: Date.now(),
     };
 
@@ -600,7 +607,7 @@ function AppInner() {
         updateBotMessage(content => content || t("status.error"));
         finishStream();
       },
-    }, conversationIdRef.current, { userMsgId: userMsg.id, botMsgId }, eoUuidRef.current);
+    }, conversationIdRef.current, { userMsgId: userMsg.id, botMsgId }, eoUuidRef.current, files);
 
     abortCtrlRef.current = ctrl;
   }, [updateBotMessage, setBotActivity, finishBotActivity, clearBotStreaming, handleImageEvent, finishStream, refreshConversations, t]);
